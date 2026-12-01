@@ -1,18 +1,25 @@
-DEST=/usr/local/bin
+PREFIX ?= /usr/local
+BINDIR ?= $(PREFIX)/bin
+
+CC ?= gcc
+CFLAGS ?= -O2 -Wall -Wextra
+GTK_CFLAGS := $(shell pkg-config --cflags gtk4)
+GTK_LIBS := $(shell pkg-config --libs gtk4)
 
 all: timeadj timeadjx
 
 timeadj: timeadj.c
-	gcc -DADJTIMEX=\"$(DEST)/timeadjx\" timeadj.c -o timeadj -march=native `pkg-config --cflags --libs gtk4`
+	$(CC) $(CFLAGS) -DADJTIMEX=\"$(BINDIR)/timeadjx\" timeadj.c -o timeadj $(GTK_CFLAGS) $(GTK_LIBS)
 
 timeadjx: timeadjx.c
-	gcc timeadjx.c -o timeadjx
+	$(CC) $(CFLAGS) timeadjx.c -o timeadjx -lm
 
-install: timeadj timeadjx
-	cp timeadj $(DEST)
-	cp timeadjx $(DEST)
-	chown root $(DEST)/timeadjx
-	chmod u+s $(DEST)/timeadjx
+install: all
+	install -d $(DESTDIR)$(BINDIR)
+	install -m 0755 timeadj $(DESTDIR)$(BINDIR)/timeadj
+	install -o root -g root -m 4755 timeadjx $(DESTDIR)$(BINDIR)/timeadjx
 
 clean:
-	rm timeadj timeadjx *~
+	rm -f timeadj timeadjx *~
+
+.PHONY: all install clean
